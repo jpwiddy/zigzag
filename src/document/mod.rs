@@ -4224,7 +4224,7 @@ mod tests {
         </svg>"##;
         let doc = Document::from_svg(svg, "t", None).unwrap();
         let d = doc.plan();
-        for ext in ["dst", "exp", "pes", "jef", "vp3"] {
+        for ext in ["dst", "exp", "pes", "jef", "vp3", "xxx"] {
             let map = doc.object_map(&d, ext, &format!("t.{ext}")).unwrap();
             let ranges = map["ranges"].as_array().unwrap();
             // Every command once, in order, none left out.

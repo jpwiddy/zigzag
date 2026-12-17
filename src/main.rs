@@ -22,13 +22,13 @@ struct Cli {
 #[derive(Subcommand)]
 enum Cmd {
     /// Convert an SVG, a machine file or a PNG, JPEG, WebP, GIF, BMP or TIFF logo (traced first). Output format comes from each file extension:
-    /// .pes .dst .exp .jef .vp3 .pec .pen (Skitch stream), .svg or .png (stitch preview), .html (worksheet).
+    /// .pes .dst .exp .jef .vp3 .xxx .pec .pen (Skitch stream), .svg or .png (stitch preview), .html (worksheet).
     Convert {
         input: PathBuf,
         #[arg(short, long = "out", required = true)]
         out: Vec<PathBuf>,
         /// Write every machine format at once (PES, DST, EXP with its
-        /// .INF, JEF, VP3, PEC) into the folder `-o` names, or into a zip
+        /// .INF, JEF, VP3, XXX, PEC) into the folder `-o` names, or into a zip
         /// if it ends in .zip, each file named after the design, with a
         /// README.txt saying which machines read which file, the
         /// worksheet (HTML) and a preview PNG.
@@ -57,7 +57,7 @@ enum Cmd {
         #[arg(long)]
         objects: bool,
         /// Place another file in the design, as File › Import does: a
-        /// machine file (PES, PEC, DST, EXP, JEF, VP3, ZHS or CSE) at the size it was
+        /// machine file (PES, PEC, DST, EXP, JEF, VP3, XXX, ZHS or CSE) at the size it was
         /// digitized, or an SVG or image. Centered in the hoop, or FILE@X,Y
         /// for a center X mm right of and Y mm below the hoop's. Repeat for
         /// more; each is sewn after the ones before.
@@ -310,7 +310,7 @@ enum UsbCmd {
         /// drive plugged in.
         #[arg(long)]
         to: Option<String>,
-        /// The machine file to write (pes, dst, exp, jef, vp3, pec). For an
+        /// The machine file to write (pes, dst, exp, jef, vp3, xxx, pec). For an
         /// SVG without it: the format of the machine it's set up for, else
         /// PES.
         #[arg(long)]
@@ -705,7 +705,7 @@ fn write_output(doc: &Document, d: &Design, path: &Path, hoop: (f64, f64)) -> Re
         other if zigzag::machine::profile::machine_format(other).is_some() => {
             zigzag::formats::write_format_with(d, other, &doc.settings.export_options())?
         }
-        other => bail!("unknown output format '.{other}' (use .pes .dst .exp .jef .vp3 .pec .pen .svg .png, or .html for a worksheet)"),
+        other => bail!("unknown output format '.{other}' (use .pes .dst .exp .jef .vp3 .xxx .pec .pen .svg .png, or .html for a worksheet)"),
     };
     zigzag::safe_write::write(path, &bytes)?;
     eprintln!("wrote {}", path.display());
@@ -951,7 +951,7 @@ fn usb(cmd: UsbCmd) -> Result<()> {
                     .unwrap_or("pes");
                 let fmt = zigzag::machine::profile::machine_format(fmt)
                     .filter(|f| *f != "pen")
-                    .ok_or_else(|| anyhow::anyhow!("can't write .{fmt} (pes, dst, exp, jef, vp3, pec)"))?;
+                    .ok_or_else(|| anyhow::anyhow!("can't write .{fmt} (pes, dst, exp, jef, vp3, xxx, pec)"))?;
                 let mut v = vec![(
                     fmt,
                     zigzag::formats::write_format_with(&d, fmt, &doc.settings.export_options())?,
@@ -961,7 +961,7 @@ fn usb(cmd: UsbCmd) -> Result<()> {
             } else if let Some(fmt) = zigzag::machine::profile::machine_format(&ext) {
                 vec![(fmt, std::fs::read(&input)?)]
             } else {
-                bail!("send an .svg or a machine file (.pes .dst .exp .jef .vp3 .pec)");
+                bail!("send an .svg or a machine file (.pes .dst .exp .jef .vp3 .xxx .pec)");
             };
             let drive = match &to {
                 Some(t) => drives

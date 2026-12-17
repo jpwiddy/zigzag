@@ -1726,7 +1726,7 @@ impl Studio {
             Some(e) if e.is_empty() && self.browse.error.is_none() => {
                 crate::theme::caption(
                     ui,
-                    tr("No embroidery files here. ZigZag shows PES, PEC, DST, EXP, JEF, VP3, ZHS and CSE files, and the folders they may be in."),
+                    tr("No embroidery files here. ZigZag shows PES, PEC, DST, EXP, JEF, VP3, XXX, ZHS and CSE files, and the folders they may be in."),
                 );
             }
             Some(_) if self.browse.error.is_some() => {}

@@ -12,7 +12,7 @@ use crate::design::Design;
 
 /// The machine files in a bundle, in the order the README lists them.
 /// (Not PEN: it's the Skitch's Bluetooth stream, not a file anyone copies.)
-pub const FORMATS: [&str; 6] = ["pes", "dst", "exp", "jef", "vp3", "pec"];
+pub const FORMATS: [&str; 7] = ["pes", "dst", "exp", "jef", "vp3", "xxx", "pec"];
 
 /// The formats a bundle will hold with the default export settings.
 /// For a bundle already encoded, use [`formats_in`] instead.
@@ -221,6 +221,12 @@ fn readme_for(d: &Design, stem: &str, worksheet: bool, preview: bool, formats: &
         s += &format!(
             "\nVP3 was omitted because it holds at most {} color blocks including stops.\n",
             super::VP3_COLORS
+        );
+    }
+    if !formats.contains(&"xxx") {
+        s += &format!(
+            "\nXXX was omitted because it holds at most {} color blocks including stops.\n",
+            super::xxx::XXX_COLORS
         );
     }
     s += "\nDST holds no thread colors: the machine shows colors of its own,\n\
@@ -500,7 +506,9 @@ mod tests {
         let opt = ExportOptions::default();
         let bundle = files(&d, "Rose", &opt, Extras::default()).unwrap();
         let mut actual = bundle.iter();
-        for ext in FORMATS {
+        // (Not XXX: its table holds 21 threads.)
+        assert!(!formats_for(&d).contains(&"xxx"));
+        for ext in formats_for(&d) {
             let bytes = super::super::write_format_with(&d, ext, &opt).unwrap();
             assert_eq!(actual.next(), Some(&(format!("Rose.{ext}"), bytes)));
             for (e, bytes) in super::super::companions(&d, ext) {
@@ -514,9 +522,14 @@ mod tests {
     #[test]
     fn too_many_colors_leaves_out_only_formats_that_cannot_hold_them() {
         let mut d = square();
+        d.blocks.resize(super::super::xxx::XXX_COLORS + 1, d.blocks[0].clone());
+        let fewer = files(&d, "Rose", &ExportOptions::default(), Extras::default()).unwrap();
+        assert_eq!(omitted(&formats_in(&fewer)), "XXX");
+        let readme = String::from_utf8_lossy(&fewer.last().unwrap().1);
+        assert!(readme.contains("Rose.vp3") && readme.contains("XXX was omitted"), "{readme}");
         d.blocks.resize(256, d.blocks[0].clone());
         let first = files(&d, "Rose", &ExportOptions::default(), Extras::default()).unwrap();
-        assert_eq!(omitted(&formats_in(&first)), "VP3");
+        assert_eq!(omitted(&formats_in(&first)), "VP3, XXX");
         let readme = String::from_utf8_lossy(&first.last().unwrap().1);
         assert!(readme.contains("Rose.pes") && readme.contains("VP3 was omitted"));
         d.blocks.push(d.blocks[0].clone());

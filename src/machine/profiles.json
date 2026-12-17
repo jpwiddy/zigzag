@@ -918,8 +918,8 @@
       "hoops": ["150x260", "100x100"],
       "default_hoop": "150x260",
       "spm": 700,
-      "format": "dst",
-      "source": "Singer's SE300 manual: its hoops, and it reads .xxx and .dst (ZigZag writes DST). Untested from ZigZag.",
+      "format": "xxx",
+      "source": "Singer's SE300 manual: its hoops, and it reads .xxx and .dst (XXX, as it holds the threads' colors). Untested from ZigZag.",
       "tested": false
     },
     {
@@ -943,6 +943,17 @@
       "format": "vp3",
       "source": "Singer India's SE9185 brochure: the SE9180's sibling (VP3 as the SE9180). Untested from ZigZag.",
       "tested": false
+    },
+    {
+      "id": "singer-superb-em200",
+      "brand": "Singer",
+      "name": "Singer Superb EM200",
+      "hoops": ["150x260", "100x100"],
+      "default_hoop": "150x260",
+      "spm": 700,
+      "format": "xxx",
+      "source": "Singer's EM200 manual: its 260 × 150 and 100 × 100 hoops (the SE300's, so turned as its), 700 spm maximum (p. 30), and it reads .xxx and .dst from a USB stick (p. 20). The optional 180 × 130 and endless hoops need its firmware updated: left out. Sewn out in the 100 × 100 hoop from a USB stick.",
+      "tested": true
     },
     {
       "id": "necchi-nch01ax",

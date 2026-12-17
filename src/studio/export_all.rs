@@ -199,7 +199,7 @@ mod tests {
             std::thread::sleep(std::time::Duration::from_millis(20));
             s.poll_export_all();
         }
-        assert!(s.ws.status.contains("Exported 10 files"), "{}", s.ws.status);
+        assert!(s.ws.status.contains("Exported 11 files"), "{}", s.ws.status);
         check(&dir);
         let _ = std::fs::remove_dir_all(dir.parent().unwrap());
     }

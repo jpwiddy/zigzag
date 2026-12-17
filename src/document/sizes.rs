@@ -710,10 +710,10 @@ mod tests {
         let o = out.into_iter().next().unwrap().unwrap();
         assert_eq!(o.error, None);
         let warnings = o.said().fit.unwrap().warnings;
-        for ext in ["pec", "pes", "vp3"] {
+        for ext in ["pec", "pes", "vp3", "xxx"] {
             assert!(warnings.contains(&Warning::OmittedFormat(ext)), "{warnings:?}");
         }
-        assert!(readme("Rose", &[o]).contains("100x100 mm hoop omits PES, VP3, PEC"));
+        assert!(readme("Rose", &[o]).contains("100x100 mm hoop omits PES, VP3, XXX, PEC"));
     }
 
     #[test]

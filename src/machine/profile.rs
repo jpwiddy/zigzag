@@ -491,6 +491,7 @@ mod tests {
                 "brother-innov-is-f580",
                 "brother-bp1530l",
                 "brother-bp2100",
+                "singer-superb-em200",
             ]
         );
     }
@@ -578,7 +579,7 @@ mod tests {
         // doesn't write is none.
         let mut v = p.to_json();
         v["default_hoop"] = json!("90x90");
-        v["format"] = json!("xxx");
+        v["format"] = json!("hus");
         let q = Profile::from_json(&v).unwrap();
         assert_eq!(q.default_hoop, (300.0, 210.5));
         assert_eq!(q.format, None);

@@ -20,17 +20,19 @@ pub mod read;
 pub mod repair;
 pub mod thread_library;
 pub mod worksheet;
+pub mod xxx;
 
 use crate::design::Design;
 use crate::geom::{Bounds, P};
 
 /// Machine formats ZigZag writes: (extension, description).
-pub const MACHINE_FORMATS: [(&str, &str); 7] = [
+pub const MACHINE_FORMATS: [(&str, &str); 8] = [
     ("pes", "PES (Brother, Baby Lock: PE800, PE900, Skitch USB)"),
     ("dst", "DST (Tajima: most commercial machines)"),
     ("exp", "EXP (Melco, Bernina)"),
     ("jef", "JEF (Janome, Elna)"),
     ("vp3", "VP3 (Husqvarna Viking, Pfaff)"),
+    ("xxx", "XXX (Singer: Superb EM200, Legacy SE300)"),
     ("pec", "PEC (Brother, stitches only)"),
     ("pen", "PEN (Brother Skitch over Bluetooth)"),
 ];
@@ -42,7 +44,7 @@ pub fn export_formats() -> impl Iterator<Item = (&'static str, &'static str)> {
 }
 
 /// Machine files ZigZag can open.
-pub const READABLE_FORMATS: [&str; 8] = ["pes", "pec", "dst", "exp", "jef", "vp3", "zhs", "cse"];
+pub const READABLE_FORMATS: [&str; 9] = ["pes", "pec", "dst", "exp", "jef", "vp3", "xxx", "zhs", "cse"];
 
 /// The furthest a stitch coordinate may be from the origin, in units
 /// (0.1 mm: ±1 m — far past any hoop). Clamped here so the widest a
@@ -120,6 +122,8 @@ fn color_limit(ext: &str) -> usize {
         PEC_COLORS
     } else if ext.eq_ignore_ascii_case("vp3") {
         VP3_COLORS
+    } else if ext.eq_ignore_ascii_case("xxx") {
+        xxx::XXX_COLORS
     } else {
         usize::MAX
     }
@@ -177,7 +181,7 @@ pub fn write_format_checked(
     check_stitches(d)?;
     check_colors(&ext, d.blocks.len())?;
     let Some(step) = max_step(&ext) else {
-        anyhow::bail!("unknown machine format '.{ext}' (use pes, dst, exp, jef, vp3 or pec)");
+        anyhow::bail!("unknown machine format '.{ext}' (use pes, dst, exp, jef, vp3, xxx or pec)");
     };
     let cmds = commands(d, &StreamOptions::new(opt, step));
     check(&cmds)?;
@@ -188,6 +192,7 @@ pub fn write_format_checked(
         "exp" => more::exp_from_stream(&cmds),
         "jef" => more::jef_from_stream(d, &cmds),
         "vp3" => more::vp3_from_stream(d, &cmds)?,
+        "xxx" => xxx::xxx_file_from_stream(d, &cmds),
         _ => unreachable!("format with a max_step but no writer"),
     })
 }
@@ -707,6 +712,7 @@ fn max_step(ext: &str) -> Option<f64> {
         "pes" | "pec" => Some(120.0),
         "exp" | "jef" => Some(127.0),
         "vp3" => Some(255.0),
+        "xxx" => Some(xxx::MAX_STEP),
         _ => None,
     }
 }

@@ -96,6 +96,10 @@ msgid "VP3 (Husqvarna Viking, Pfaff)"
 msgstr "VP3（Husqvarna Viking、Pfaff）"
 
 #: src/formats/mod.rs src/studio/commands.rs
+msgid "XXX (Singer: Superb EM200, Legacy SE300)"
+msgstr "XXX（Singer：Superb EM200、Legacy SE300）"
+
+#: src/formats/mod.rs src/studio/commands.rs
 msgid "PEC (Brother, stitches only)"
 msgstr "PEC（Brother，仅针迹）"
 
@@ -5025,8 +5029,8 @@ msgid "Looking in the folder…"
 msgstr "正在读取文件夹…"
 
 #: src/studio/browse.rs
-msgid "No embroidery files here. ZigZag shows PES, PEC, DST, EXP, JEF, VP3, ZHS and CSE files, and the folders they may be in."
-msgstr "这里没有刺绣文件。ZigZag 会显示 PES、PEC、DST、EXP、JEF、VP3, ZHS 和 CSE 文件，以及可能包含它们的文件夹。"
+msgid "No embroidery files here. ZigZag shows PES, PEC, DST, EXP, JEF, VP3, XXX, ZHS and CSE files, and the folders they may be in."
+msgstr "这里没有刺绣文件。ZigZag 会显示 PES、PEC、DST、EXP、JEF、VP3、XXX、ZHS 和 CSE 文件，以及可能包含它们的文件夹。"
 
 #: src/studio/browse.rs
 msgid "{designs}, {folders}"

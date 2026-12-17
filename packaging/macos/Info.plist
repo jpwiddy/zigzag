@@ -109,6 +109,18 @@
 		</dict>
 		<dict>
 			<key>CFBundleTypeName</key>
+			<string>Singer XXX embroidery</string>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>dev.zigzag.xxx</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleTypeName</key>
 			<string>Zeng Hsing ZHS embroidery</string>
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
@@ -262,6 +274,23 @@
 				<key>public.filename-extension</key>
 				<array>
 					<string>vp3</string>
+				</array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>dev.zigzag.xxx</string>
+			<key>UTTypeDescription</key>
+			<string>Singer XXX embroidery</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.data</string>
+			</array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>xxx</string>
 				</array>
 			</dict>
 		</dict>

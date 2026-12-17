@@ -447,7 +447,7 @@ without uploading to the release; the archive remains an Actions artifact.
 
 `.github/workflows/web-release.yml` builds `wasm/` from the published
 release tag: ZigZag's machine-file engine (read, check, fix and convert
-PES, PEC, DST, EXP, JEF and VP3) as WebAssembly with a JavaScript wrapper,
+PES, PEC, DST, EXP, JEF, VP3 and XXX) as WebAssembly with a JavaScript wrapper,
 for other web projects. Nothing needs doing by hand: publishing the
 release starts it, and the package takes ZigZag's version.
 

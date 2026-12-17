@@ -326,7 +326,7 @@ mod tests {
         let (back, opt2) = read(&write(&d, &opt)).unwrap();
         assert_eq!(opt, opt2);
         assert_eq!(back.name, d.name);
-        for ext in ["pes", "pec", "dst", "exp", "jef", "vp3"] {
+        for ext in ["pes", "pec", "dst", "exp", "jef", "vp3", "xxx"] {
             assert_eq!(
                 super::super::write_format_with(&back, ext, &opt2).unwrap(),
                 super::super::write_format_with(&d, ext, &opt).unwrap(),
@@ -386,7 +386,7 @@ mod tests {
         let mut plain = file.clone();
         plain[7] = 0;
         let (untied, _) = read(&plain).unwrap();
-        for ext in ["pes", "pec", "dst", "exp", "jef", "vp3"] {
+        for ext in ["pes", "pec", "dst", "exp", "jef", "vp3", "xxx"] {
             let own = super::super::write_format_with(&d, ext, &opt).unwrap();
             assert_eq!(super::super::write_format_with(&back, ext, &opt2).unwrap(), own, "{ext}");
             assert_ne!(super::super::write_format_with(&untied, ext, &opt2).unwrap(), own, "{ext}");

@@ -96,6 +96,10 @@ msgid "VP3 (Husqvarna Viking, Pfaff)"
 msgstr "VP3 (Husqvarna Viking, Pfaff)"
 
 #: src/formats/mod.rs src/studio/commands.rs
+msgid "XXX (Singer: Superb EM200, Legacy SE300)"
+msgstr "XXX (Singer: Superb EM200, Legacy SE300)"
+
+#: src/formats/mod.rs src/studio/commands.rs
 msgid "PEC (Brother, stitches only)"
 msgstr "PEC (Brother, 스티치만)"
 
@@ -5025,8 +5029,8 @@ msgid "Looking in the folder…"
 msgstr "폴더를 읽는 중…"
 
 #: src/studio/browse.rs
-msgid "No embroidery files here. ZigZag shows PES, PEC, DST, EXP, JEF, VP3, ZHS and CSE files, and the folders they may be in."
-msgstr "여기에 자수 파일이 없습니다. ZigZag는 PES, PEC, DST, EXP, JEF, VP3, ZHS, CSE 파일과 그 파일이 있을 수 있는 폴더를 보여 줍니다."
+msgid "No embroidery files here. ZigZag shows PES, PEC, DST, EXP, JEF, VP3, XXX, ZHS and CSE files, and the folders they may be in."
+msgstr "여기에 자수 파일이 없습니다. ZigZag는 PES, PEC, DST, EXP, JEF, VP3, XXX, ZHS, CSE 파일과 그 파일이 있을 수 있는 폴더를 보여 줍니다."
 
 #: src/studio/browse.rs
 msgid "{designs}, {folders}"

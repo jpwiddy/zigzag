@@ -6823,7 +6823,7 @@ pub(crate) mod tests {
                 );
             }
         };
-        for ext in ["pes", "dst", "exp", "jef", "vp3"] {
+        for ext in ["pes", "dst", "exp", "jef", "vp3", "xxx"] {
             let path = dir.join(format!("badge.{ext}"));
             source.export_to(ext, &path).unwrap();
             let file = read_stitch_file(&std::fs::read(&path).unwrap(), ext).unwrap();

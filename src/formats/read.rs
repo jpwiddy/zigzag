@@ -1,4 +1,4 @@
-//! Reading machine files (PES, PEC, DST, EXP, JEF, VP3, ZHS, and Coloreel's CSE:
+//! Reading machine files (PES, PEC, DST, EXP, JEF, VP3, Singer's XXX, ZHS, and Coloreel's CSE:
 //! see [`super::cse`]) into stitch blocks, and turning them into an editable
 //! SVG of manual-stitch paths.
 //! Decoding follows pyembroidery (MIT License, Copyright (c) 2018 Tatarize).
@@ -842,6 +842,109 @@ fn read_jef(d: &[u8]) -> Result<StitchFile> {
     })
 }
 
+/// Singer XXX: a header of 0x100 bytes (the number of threads at 0x27),
+/// then two-byte stitches and four-byte controls (`7F`, a code and a move)
+/// to the end mark, then each thread's RGB. As pyembroidery's XxxReader
+/// reads it (Compucon's writers also change thread with `0A`–`17` and end
+/// with `18`), but for the long records, a code and two words: `7E` is how
+/// PE-DESIGN writes a cut and the move after it, and a `7D` no longer than
+/// a jump's two bytes hold is a stitch of pyembroidery's (it writes one of
+/// exactly 12.4 mm so; a move that short would be a jump).
+fn read_xxx(d: &[u8]) -> Result<StitchFile> {
+    if d.len() < super::xxx::STITCHES_AT {
+        bail!("XXX file is too short")
+    }
+    let threads = u16::from_le_bytes([d[0x27], d[0x28]]) as usize;
+    let s8 = |b: u8| b as i8 as f64;
+    let s16 = |b: &[u8]| i16::from_le_bytes([b[0], b[1]]) as f64;
+    let mut bld = Builder::new();
+    let mut unknown = false;
+    let mut i = super::xxx::STITCHES_AT;
+    while let Some(&b1) = d.get(i) {
+        if b1 == 0x7D || b1 == 0x7E {
+            let Some(w) = d.get(i + 1..i + 5) else { break };
+            i += 5;
+            let (x, y) = (s16(&w[0..2]), -s16(&w[2..4]));
+            if b1 == 0x7D && x.abs().max(y.abs()) <= i8::MAX as f64 {
+                bld.stitch(x, y);
+                continue;
+            }
+            if b1 == 0x7E {
+                bld.cut();
+            }
+            bld.jump(x, y);
+            continue;
+        }
+        let Some(&b2) = d.get(i + 1) else { break };
+        if b1 != 0x7F {
+            i += 2;
+            bld.stitch(s8(b1), -s8(b2));
+            continue;
+        }
+        let Some(m) = d.get(i + 2..i + 4) else { break };
+        let (x, y) = (s8(m[0]), -s8(m[1]));
+        i += 4;
+        match b2 {
+            0x01 => bld.jump(x, y),
+            0x03 => {
+                bld.cut();
+                if x != 0.0 || y != 0.0 {
+                    bld.jump(x, y);
+                }
+            }
+            0x08 | 0x0A..=0x17 => {
+                // (A needle chosen before anything is sewn is the first
+                // thread's, not a change from it.)
+                let first = bld.blocks.len() == 1 && bld.blocks[0].runs.is_empty();
+                if b2 == 0x08 || !first {
+                    bld.color_change();
+                }
+                if x != 0.0 || y != 0.0 {
+                    bld.jump(x, y);
+                }
+            }
+            0x7F | 0x18 => {
+                // Some writers close the stitch stream with `7F 18 00 00`
+                // right before the four-byte `7F 7F xx 14` footer; step
+                // past that too so the colors aren't read out of it.
+                if b2 == 0x18 && d.get(i..i + 2) == Some(&[0x7F, 0x7F]) {
+                    i += 4;
+                }
+                bld.ended = true;
+                break;
+            }
+            // (Every control is four bytes: the rest can still be read.)
+            other => {
+                if !unknown {
+                    bld.note(format!(
+                        "It has a code ZigZag doesn't know (7F {other:02X}, {} bytes in): it was skipped, so check the design.",
+                        i - 4
+                    ));
+                }
+                unknown = true;
+            }
+        }
+    }
+    // After the end mark, two bytes, then each thread as `00 R G B`.
+    let mut colors = Vec::new();
+    if bld.ended {
+        let mut at = i + 2;
+        for _ in 0..threads.min(256) {
+            let Some(t) = d.get(at..at + 4) else { break };
+            colors.push([t[1], t[2], t[3]]);
+            at += 4;
+        }
+    }
+    let (blocks, notes, incomplete) = bld.finish(colors.into_iter().map(Some), true);
+    Ok(StitchFile {
+        name: String::new(),
+        blocks,
+        notes,
+        incomplete,
+        opened: false,
+    })
+}
+
 /// A cursor over a VP3 file: big-endian fields, every read checked.
 struct Vp3<'a> {
     d: &'a [u8],
@@ -1061,13 +1164,14 @@ fn read_any(data: &[u8], ext: &str) -> Result<StitchFile> {
         }
         "jef" => read_jef(data),
         "vp3" => read_vp3(data),
+        "xxx" => read_xxx(data),
         "zhs" => zhs::read(data),
         #[cfg(feature = "cse")]
         "cse" => super::cse::read_cse(data),
         #[cfg(not(feature = "cse"))]
-        "cse" => bail!("this build doesn't read .cse files (PES, PEC, DST, EXP, JEF, VP3 and ZHS are supported)"),
+        "cse" => bail!("this build doesn't read .cse files (PES, PEC, DST, EXP, JEF, VP3, XXX and ZHS are supported)"),
         other => {
-            bail!("can't read .{other} files (PES, PEC, DST, EXP, JEF, VP3, ZHS and CSE are supported)")
+            bail!("can't read .{other} files (PES, PEC, DST, EXP, JEF, VP3, XXX, ZHS and CSE are supported)")
         }
     }
 }
@@ -1222,7 +1326,7 @@ fn attr_escape(v: &str) -> String {
 mod tests {
     use super::*;
     use crate::design::{Block, Design, Run};
-    use crate::formats::{dst, more, pes};
+    use crate::formats::{dst, more, pes, xxx};
 
     /// A stop between two steps in one thread, where the machine waits for
     /// cloth to be laid or trimmed, is still there when a file is opened or
@@ -1320,6 +1424,7 @@ mod tests {
             ("exp", more::write_exp(&d)),
             ("jef", more::write_jef(&d)),
             ("vp3", more::write_vp3(&d).unwrap()),
+            ("xxx", xxx::write_xxx(&d)),
         ] {
             let f = read_stitch_file(&bytes, ext).unwrap_or_else(|e| panic!("{ext}: {e}"));
             // The stop in the same thread is a block of its own, and the
@@ -1414,6 +1519,7 @@ mod tests {
             ("exp", more::write_exp(&d)),
             ("jef", more::write_jef(&d)),
             ("vp3", more::write_vp3(&d).unwrap()),
+            ("xxx", xxx::write_xxx(&d)),
         ] {
             let f = read_stitch_file(&bytes, ext).unwrap_or_else(|e| panic!("{ext}: {e}"));
             assert_eq!(f.blocks.len(), 2, "{ext}: two colors");
@@ -1436,8 +1542,8 @@ mod tests {
             if ext == "pes" || ext == "jef" {
                 assert_ne!(f.blocks[0].color, f.blocks[1].color, "{ext}: colors kept");
             }
-            if ext == "vp3" {
-                // (VP3 stores the thread's own RGB.)
+            if ext == "vp3" || ext == "xxx" {
+                // (VP3 and XXX store the thread's own RGB.)
                 let colors: Vec<[u8; 3]> = f.blocks.iter().map(|b| b.color).collect();
                 assert_eq!(colors, [[237, 23, 31], [10, 85, 163]]);
             }
@@ -2055,6 +2161,138 @@ mod tests {
             }
         }
         assert!(read_stitch_file(b"#PES0001", "vp3").is_err());
+    }
+
+    /// An XXX of `records`, as PE-DESIGN closes one: the end mark, then
+    /// `colors` and the table's empty slots.
+    fn xxx_file(records: &[u8], colors: &[[u8; 3]]) -> Vec<u8> {
+        let mut f = vec![0; xxx::STITCHES_AT];
+        f[0x27] = colors.len() as u8;
+        let end = (xxx::STITCHES_AT + records.len()) as u32;
+        f[0xFC..0x100].copy_from_slice(&end.to_le_bytes());
+        f.extend_from_slice(records);
+        f.extend_from_slice(&[0x7F, 0x7F, 0x03, 0x14, 0, 0]);
+        for k in 0..xxx::XXX_COLORS {
+            let c = colors.get(k).copied().unwrap_or([0, 0x80, 0x80]);
+            f.extend_from_slice(&[0, c[0], c[1], c[2]]);
+        }
+        f.extend_from_slice(&[0, 0xFF, 0xFF, 0xFF, 0, 1]);
+        f
+    }
+
+    /// PE-DESIGN writes a cut and the move after it as one long move
+    /// (`7E`), with no trim of its own, and goes back to the start at the
+    /// end. (The records are laid out as its own export of two lines in one
+    /// thread and a piece in another.)
+    #[test]
+    fn an_xxx_long_move_is_a_cut() {
+        let mut r = vec![0x7F, 0x01, 0, 0];
+        let long = |r: &mut Vec<u8>, x: i16, y: i16| {
+            r.push(0x7E);
+            r.extend_from_slice(&x.to_le_bytes());
+            r.extend_from_slice(&y.to_le_bytes());
+        };
+        long(&mut r, -197, 200);
+        r.extend_from_slice(&[0, 0, 25, 0, 25, 0]);
+        long(&mut r, -50, -400);
+        r.extend_from_slice(&[0, 0, 25, 0]);
+        r.extend_from_slice(&[0x7F, 0x01, 100, 120, 0x7F, 0x08, 0, 0]);
+        r.extend_from_slice(&[0, 0, 0, 30]);
+        r.extend_from_slice(&[0x7F, 0x01, 72, 50]);
+        let (red, blue) = ([0xE3, 0x31, 0x1F], [0x0D, 0x21, 0x7E]);
+        let f = read_stitch_file(&xxx_file(&r, &[red, blue]), "xxx").unwrap();
+        assert!(f.notes.is_empty(), "{:?}", f.notes);
+        assert_eq!(f.blocks.len(), 2);
+        assert_eq!((f.blocks[0].color, f.blocks[1].color), (red, blue));
+        let b = &f.blocks[0];
+        assert_eq!(b.runs.len(), 2);
+        assert_eq!(b.runs[0][0], P::new(-197.0, -200.0));
+        assert_eq!(b.runs[1][0], P::new(-197.0, 200.0));
+        assert!(b.trims[1], "cut between the lines");
+        // And it's still cut when it's written again.
+        let d = crate::formats::repair::design_of(&f);
+        let again = read_stitch_file(&xxx::write_xxx(&d), "xxx").unwrap();
+        assert!(again.blocks[0].trims[1]);
+    }
+
+    /// pyembroidery writes a stitch of exactly 12.4 mm as `7D` and two
+    /// words: it's sewn, not jumped over. A longer one is a move.
+    #[test]
+    fn an_xxx_stitch_written_long_is_still_a_stitch() {
+        let r = [20, 0, 0x7D, 124, 0, 0, 0, 0, 30];
+        let f = read_stitch_file(&xxx_file(&r, &[[1, 2, 3]]), "xxx").unwrap();
+        assert_eq!(f.blocks[0].runs.len(), 1, "one unbroken line");
+        assert_eq!(
+            f.blocks[0].runs[0],
+            [(0.0, 0.0), (20.0, 0.0), (144.0, 0.0), (144.0, -30.0)].map(|(x, y)| P::new(x, y))
+        );
+        let r = [20, 0, 0x7D, 0x2C, 0x01, 0, 0, 0, 30];
+        let f = read_stitch_file(&xxx_file(&r, &[[1, 2, 3]]), "xxx").unwrap();
+        assert_eq!(f.blocks[0].runs.len(), 2, "30 mm is a move");
+        assert_eq!(f.blocks[0].runs[1][0], P::new(320.0, 0.0));
+    }
+
+    /// Every control is four bytes, so one ZigZag doesn't know is stepped
+    /// over: the rest of the design, and its threads, still open.
+    #[test]
+    fn an_unknown_xxx_code_is_skipped_and_said_once() {
+        let r = [
+            20, 0, 0x7F, 0x02, 0, 0, 20, 0, 0x7F, 0x09, 5, 5, 20, 0, 0x7F, 0x08, 0, 0, 0, 30,
+        ];
+        let f = read_stitch_file(&xxx_file(&r, &[[1, 2, 3], [4, 5, 6]]), "xxx").unwrap();
+        assert_eq!(f.blocks.len(), 2);
+        assert_eq!((f.blocks[0].color, f.blocks[1].color), ([1, 2, 3], [4, 5, 6]));
+        assert_eq!(f.blocks[0].runs, [[0.0, 20.0, 40.0, 60.0].map(|x| P::new(x, 0.0)).to_vec()]);
+        assert_eq!(f.notes.len(), 1, "{:?}", f.notes);
+        assert!(f.notes[0].contains("7F 02") && f.notes[0].contains("skipped"), "{:?}", f.notes);
+    }
+
+    /// Compucon's files name the needle to sew with: before the first
+    /// stitch that's no change of thread, and the colors stay in step.
+    #[test]
+    fn an_xxx_that_begins_by_choosing_a_needle_keeps_its_colors() {
+        let r = [0x7F, 0x0A, 0, 0, 20, 0, 0x7F, 0x0B, 0, 0, 0, 30];
+        let f = read_stitch_file(&xxx_file(&r, &[[1, 2, 3], [4, 5, 6]]), "xxx").unwrap();
+        let colors: Vec<_> = f.blocks.iter().map(|b| (b.color, b.given)).collect();
+        assert_eq!(colors, [([1, 2, 3], true), ([4, 5, 6], true)]);
+    }
+
+    /// Commercial writers often end the stitch stream with `7F 18 00 00`
+    /// right before `7F 7F 03 14`: the color table still begins after both.
+    #[test]
+    fn an_xxx_with_7f_18_before_the_end_mark_keeps_its_colors() {
+        let r = [20, 0, 0, 30, 0x7F, 0x18, 0, 0];
+        let f = read_stitch_file(&xxx_file(&r, &[[0xD1, 0x54, 0x00]]), "xxx").unwrap();
+        assert!(f.notes.is_empty(), "{:?}", f.notes);
+        assert_eq!(f.blocks.len(), 1);
+        assert_eq!((f.blocks[0].color, f.blocks[0].given), ([0xD1, 0x54, 0x00], true));
+    }
+
+    /// An XXX cut short anywhere, or with a byte gone wrong, is an error or
+    /// what could be read of it, never a crash.
+    #[test]
+    fn a_damaged_xxx_is_an_error_not_a_crash() {
+        let good = xxx::write_xxx(&connectors());
+        let end = u32::from_le_bytes(good[0xFC..0x100].try_into().unwrap()) as usize;
+        assert!(read_stitch_file(&good, "xxx").unwrap().notes.is_empty());
+        for n in 0..good.len() {
+            match read_stitch_file(&good[..n], "xxx") {
+                Ok(f) if n < end => assert!(
+                    f.notes.iter().any(|n| n.contains("cut short")),
+                    "cut at {n}: {:?}",
+                    f.notes
+                ),
+                Ok(_) => {}
+                Err(_) => assert!(n < xxx::STITCHES_AT, "cut at {n}"),
+            }
+        }
+        for at in 0..good.len() {
+            for v in [0x00, 0x7D, 0x7E, 0x7F, 0x80, 0xFF] {
+                let mut bad = good.clone();
+                bad[at] = v;
+                let _ = read_stitch_file(&bad, "xxx");
+            }
+        }
     }
 
     /// Real VP3 files (a folder named by ZIGZAG_VP3_DIR, not kept in the

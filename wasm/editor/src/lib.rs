@@ -292,7 +292,7 @@ impl Studio {
     }
 
     /// Open a file's bytes as the document: an SVG, a machine file
-    /// (PES, PEC, DST, EXP, JEF, VP3, ZHS) or an image to trace.
+    /// (PES, PEC, DST, EXP, JEF, VP3, XXX, ZHS) or an image to trace.
     pub fn open(&mut self, bytes: &[u8], file_name: &str) -> Result<(), JsError> {
         let (stem, ext) = match file_name.rsplit_once('.') {
             Some((s, e)) => (s.to_string(), e.to_ascii_lowercase()),
@@ -312,7 +312,7 @@ impl Studio {
             Document::from_svg(&t.svg, &stem, None)
         } else {
             let xml = std::str::from_utf8(bytes)
-                .map_err(|_| JsError::new("ZigZag opens SVG, images to trace, and PES, PEC, DST, EXP, JEF, VP3 and ZHS machine files"))?;
+                .map_err(|_| JsError::new("ZigZag opens SVG, images to trace, and PES, PEC, DST, EXP, JEF, VP3, XXX and ZHS machine files"))?;
             let doc = Document::from_svg(xml, &stem, None).map_err(err)?;
             // An SVG that's only a picture (a PNG or JPEG wrapped in one):
             // there's nothing to sew in it, so the picture is traced.
@@ -853,7 +853,7 @@ impl Studio {
         })
     }
 
-    /// The design as a machine file: `pes`, `dst`, `exp`, `jef`, `vp3` or `pec`.
+    /// The design as a machine file: `pes`, `dst`, `exp`, `jef`, `vp3`, `xxx` or `pec`.
     pub fn export(&mut self, ext: &str) -> Result<Vec<u8>, JsError> {
         let opt = self.doc().settings.export_options();
         let d = self.design_to_write()?;

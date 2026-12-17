@@ -26,7 +26,7 @@ if (s.add_svg(svg, 0, 0, 80).length < 3) fail('shapes not added')
 s.plan()
 const stitches = s.stitch_points().length / 2
 if (stitches < 200) fail(`only ${stitches} stitches`)
-for (const ext of ['pes', 'dst', 'exp', 'jef', 'vp3']) {
+for (const ext of ['pes', 'dst', 'exp', 'jef', 'vp3', 'xxx']) {
   if (s.export(ext).length < 100) fail(`no ${ext} written`)
 }
 // Edit Colors: schemes in a chart's threads, one applied as an undo step.

@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Singer's XXX files open, export and go into Export All Formats, each
+  thread in its own color. An XXX holds 21 color blocks at most, stops
+  included: a design with more is refused, and left out of Export All
+  Formats with a line in its README saying so.
+- Machines: the Singer Superb EM200 (tested via USB). It and the Legacy
+  SE300 (which was set to DST; untested) are offered XXX first.
+
 ## 0.1.28 — 2026-12-24
 
 Happy holidays, and thank you to everyone who contributed to this release:

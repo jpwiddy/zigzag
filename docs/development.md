@@ -101,8 +101,8 @@ zigzag/
   src/route.rs            travel out of sight: a way through fills and under what covers
   src/checks.rs           digitizing checks (sizes, widths, lettering, hoop, travel in sight)
   src/machine/profile.rs  machine profiles: hoops and file format, built in (profiles.json) or your own
-  src/formats/            PES (+PEC), DST, EXP, JEF, VP3, Skitch PEN writers;
-                          PES/PEC/DST/EXP/JEF/VP3/ZHS/CSE readers; preview; worksheet;
+  src/formats/            PES (+PEC), DST, EXP, JEF, VP3, XXX, Skitch PEN writers;
+                          PES/PEC/DST/EXP/JEF/VP3/XXX/ZHS/CSE readers; preview; worksheet;
                           ZigZag's stitch-plan file (plan.rs)
   src/machine/            Skitch Bluetooth protocol (+ btleplug client, `ble` feature),
                           Brother Wireless LAN send (wlan.rs, over the system's curl)

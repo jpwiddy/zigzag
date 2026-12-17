@@ -31,8 +31,8 @@ command-line tool.
 - **Checks before you sew:** design issues are shown on the canvas, with a
   stitch player that steps one stitch at a time, a density map and a worksheet.
   Export a test area to try part of a design first.
-- **Opens** PES, PEC, DST, EXP, JEF, VP3, ZHS and CSE files, and **exports** PES, PEC,
-  DST, EXP, JEF and VP3.
+- **Opens** PES, PEC, DST, EXP, JEF, VP3, XXX, ZHS and CSE files, and **exports** PES, PEC,
+  DST, EXP, JEF, VP3 and XXX.
 - **Sends to machines:** a Brother Skitch (PP1) over Bluetooth, or a Brother or
   Baby Lock machine over Wi-Fi or its USB cable.
 
@@ -207,7 +207,7 @@ Connect. The details are in the [privacy policy](https://zigzag.diy/privacy/).
 - Over 2,900 tests of the library, the editor and its MCP server (UI
   interactions via egui_kittest, a full agent workflow, a real HTTP JSON-RPC
   session, the Skitch and Wi-Fi flows against simulated machines).
-- Every writer (PES, DST, EXP, JEF, VP3) reads back through pyembroidery with
+- Every writer (PES, DST, EXP, JEF, VP3, XXX) reads back through pyembroidery with
   identical stitch positions; our readers read pyembroidery-written files.
 - PEN output checked against hand-computed sequences.
 - Studio run on Mesa OpenGL and driven by an agent over MCP.
